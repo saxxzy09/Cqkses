@@ -1,0 +1,53 @@
+RewriteEngine On
+
+# If URL is api.php, allow POST requests
+RewriteCond %{REQUEST_URI} ^/api\.php$ [NC]
+RewriteRule ^ - [L]
+
+# If URL is logout.php, allow it
+RewriteCond %{REQUEST_URI} ^/logout\.php$ [NC]
+RewriteRule ^ - [L]
+
+# If URL ends with .php (except api.php and logout.php), redirect to login
+RewriteCond %{REQUEST_URI} \.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/api\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/logout\.php$ [NC]
+RewriteRule ^(.*)$ login.html [L,R=301]
+
+# If accessing root domain or any non-existent file, show login.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ login.html [L]
+
+# Allow CORS for API
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type"
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "DENY"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "\.(sql|db|ini|log|json|h)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "^\.ht">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Error documents
+ErrorDocument 403 /login.html
+ErrorDocument 404 /login.html
+ErrorDocument 500 /login.html
